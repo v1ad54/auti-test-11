@@ -1,0 +1,60 @@
+package asserts;
+
+import pages.CartPage;
+import dto.GoodsExtDto;
+import io.qameta.allure.Step;
+import org.assertj.core.api.AbstractAssert;
+
+import java.util.List;
+
+import static com.codeborne.selenide.Condition.text;
+import static com.codeborne.selenide.Condition.visible;
+
+public class CartPageAssert extends AbstractAssert<CartPageAssert, CartPage> {
+
+    public CartPageAssert(CartPage actual) {
+        super(actual, CartPageAssert.class);
+    }
+
+    /**
+     * Проверяет, что список товаров в корзине виден
+     */
+    @Step("Список товаров в корзине виден")
+    public CartPageAssert isOpened() {
+        actual.getCartModal().should(visible);
+        return this;
+    }
+
+    /**
+     * Проверяет, что появилось сообщение "Заказ принят в обработку!"
+     */
+    @Step("Сообщение \"Заказ принят в обработку!\" видно")
+    public CartPageAssert messageIsVisible() {
+        actual.getMessage().should(visible);
+        return this;
+    }
+
+    /**
+     * Проверяет, что общая стоимость корзины равна ожидаемому числу
+     */
+    @Step("Стоимость корзины равна {expectedTotalPrice}")
+    public CartPageAssert totalPriceIs(int expectedTotalPrice) {
+        actual.getTotalPrice().shouldHave(text(String.valueOf(expectedTotalPrice)));
+        return this;
+    }
+
+    /**
+     * Суммирует стоимость товаров из списка и сравнивает с общей суммой корзины
+     */
+    @Step("Стоимость выбранных товаров равна стоимости корзины")
+    public CartPageAssert totalPriceMatchesGoodsSum(List<GoodsExtDto> goodsList) {
+        int expectedTotalPrice = 0;
+
+        for (GoodsExtDto good : goodsList) {
+            expectedTotalPrice += actual.getCartItemPrice(good.id());
+        }
+
+        return totalPriceIs(expectedTotalPrice);
+    }
+
+}
